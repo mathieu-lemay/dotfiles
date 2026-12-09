@@ -79,8 +79,9 @@ bind-key -T copy-mode-vi 'y' send -X copy-selection
 # Replace p as previous-window
 bind b previous-window
 
-# Allow quick toggling to last window used
+# Allow quick toggling to last window/session used
 bind-key C-a last-window
+bind-key C-s switch-client -l
 
 # Send mouse selection to clipboard
 bind-key -T copy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel "{{ .command.clip }} > /dev/null"
