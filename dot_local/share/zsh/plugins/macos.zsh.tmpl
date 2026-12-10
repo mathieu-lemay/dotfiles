@@ -26,6 +26,9 @@ if [[ ! -d "${HOMEBREW_PREFIX}/bin" ]]; then
     return
 fi
 
+# Just shut up with the reminders
+export HOMEBREW_NO_ENV_HINTS=1
+
 # Remove any homebrew path in PATH before re-adding them with higher priority
 export PATH=$(echo -n "$PATH" | tr ':' '\n' | grep -E -v "^${HOMEBREW_PREFIX}/s?bin" | tr '\n' ':' | sed 's/:$//')
 
