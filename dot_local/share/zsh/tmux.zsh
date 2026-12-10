@@ -68,7 +68,14 @@ alias tq="(ZSH_TMUX_AUTOSTART=false SHLVL=0 \${TERMINAL} &>/dev/null &)"
 if [[ "${ZSH_TMUX_AUTOSTART}" == "true" ]]; then
     # Start tmux
     _zsh_tmux_setup_term
-    exec tmux -L "${ZSH_TMUX_SOCKET_NAME}"
+
+    # Find the first detache session, if any and attach to it
+    _detached_session="$(tmux ls -f '#{==:#{session_attached},0}' -F '#{session_id}' 2>/dev/null | head -n1)"
+    _args=()
+    if [[ -n "${_detached_session}" ]]; then
+        args+=("attach" "-t" "${_detached_session}")
+    fi
+    exec tmux -L "${ZSH_TMUX_SOCKET_NAME}" "${args[@]}"
 else
     # Setup an alias to the wrapper
     compdef _tmux _zsh_tmux_plugin_run
