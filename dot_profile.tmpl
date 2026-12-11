@@ -75,6 +75,9 @@ export WINEDLLOVERRIDES="winemenubuilder.exe=d"
 # Make Go's package cache writable. https://github.com/golang/go/issues/27161
 export GOFLAGS="-modcacherw"
 
+# Get rid of that annoying 'radv is not a conformant Vulkan implementation' warning
+export MESA_VK_IGNORE_CONFORMANCE_WARNING=true
+
 {{ if and (eq (lookPath "python") "") (ne (lookPath "python3") "") -}}
 # Force python3 for zsh-autoswitch-virtualenv
 export AUTOSWITCH_DEFAULT_PYTHON=python3
