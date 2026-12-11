@@ -73,9 +73,9 @@ if [[ "${ZSH_TMUX_AUTOSTART}" == "true" ]]; then
     _detached_session="$(tmux ls -f '#{==:#{session_attached},0}' -F '#{session_id}' 2>/dev/null | head -n1)"
     _args=()
     if [[ -n "${_detached_session}" ]]; then
-        args+=("attach" "-t" "${_detached_session}")
+        _args+=("attach" "-t" "${_detached_session}")
     fi
-    exec tmux -L "${ZSH_TMUX_SOCKET_NAME}" "${args[@]}"
+    exec tmux -L "${ZSH_TMUX_SOCKET_NAME}" "${_args[@]}"
 else
     # Setup an alias to the wrapper
     compdef _tmux _zsh_tmux_plugin_run
