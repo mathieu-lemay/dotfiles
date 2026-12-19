@@ -15,8 +15,21 @@
 ### early = wait before present, late = wait after present
 # fps_limit_method=
 
+### Vulkan Present Mode. Overrides application present mode. Takes precedence over `vsync=`.
+# Present Modes:
+#   immediate
+#   mailbox
+#   fifo
+#   fifo_relaxed
+#   shared_demand_refresh
+#   shared_continuous_refresh
+#   fifo_latest_ready
+# Present Modes Documentation:
+#   https://registry.khronos.org/vulkan/specs/1.3-extensions/man/html/VkPresentModeKHR.html
+# vulkan_present_mode=mailbox
+
 ### VSync [0-3] 0 = adaptive; 1 = off; 2 = mailbox; 3 = on
-vsync=0
+# vsync=-1
 
 ### OpenGL VSync [0-N] 0 = off; >=1 = wait for N v-blanks, N > 1 acts as a FPS limiter (FPS = display refresh rate / N)
 # gl_vsync=-2
@@ -44,12 +57,12 @@ vsync=0
 
 ### pre defined presets
 # -1 = default
-#  0 = no display
 #  1 = fps only
+#  0 = no display
 #  2 = horizontal view
-#  3 = extended
 #  4 = high detailed information
-# preset=-1
+#  3 = extended (disabled)
+preset=-1,1,0,2,4
 
 ### Enable most of the toggleable parameters (currently excludes `histogram`)
 # full
@@ -61,26 +74,29 @@ vsync=0
 # custom_text_center=
 
 ### Display the current system time
-time
+# time
+## removes the time label
+# time_no_label
 
 ### Time formatting examples
 ## %H:%M
 ## [ %T %F ]
 ## %X # locally formatted time, because of limited glyph range, missing characters may show as '?' (e.g. Japanese)
-time_format=%X
+# time_format="%T"
 
 ### Display MangoHud version
 # version
 
 ### Display the current GPU information
 ## Note: gpu_mem_clock and gpu_mem_temp also need "vram" to be enabled
-gpu_stats
-gpu_temp
+# gpu_stats
+# gpu_temp
 # gpu_junction_temp
 # gpu_core_clock
 # gpu_mem_temp
 # gpu_mem_clock
-gpu_power
+# gpu_power
+# gpu_power_limit
 # gpu_text=
 # gpu_load_change
 # gpu_load_value=60,90
@@ -89,20 +105,26 @@ gpu_power
 # gpu_fan
 ## gpu_voltage only works on AMD GPUs
 # gpu_voltage
+## Select list of GPUs to display
+# gpu_list=0,1
+# gpu_efficiency
 
 ### Display the current CPU information
-cpu_stats
-cpu_temp
+# cpu_stats
+# cpu_temp
 # cpu_power
 # cpu_text=
 # cpu_mhz
 # cpu_load_change
 # cpu_load_value=60,90
 # cpu_load_color=39F900,FDFD09,B22222
+# cpu_efficiency
 
 ### Display the current CPU load & frequency for each core
 # core_load
 # core_load_change
+# core_bars
+# core_type
 
 ### Display IO read and write for the app (not system)
 # io_read
@@ -118,6 +140,7 @@ cpu_temp
 # procmem
 # procmem_shared
 # procmem_virt
+# proc_vram
 
 ### Display battery information
 # battery
@@ -128,19 +151,20 @@ cpu_temp
 # battery_time
 
 ### Display FPS and frametime
-fps
+# fps
 # fps_sampling_period=500
 # fps_color_change
 # fps_value=30,60
 # fps_color=B22222,FDFD09,39F900
-frametime=0
+# fps_text=""
+# frametime
 # frame_count
 ## fps_metrics takes a list of decimal values or the value avg
 # fps_metrics=avg,0.01
 
 ### Display GPU throttling status based on Power, current, temp or "other"
 ## Only shows if throttling is currently happening
-throttling_status
+# throttling_status
 ## Same as throttling_status but displays throttling on the frametime graph
 #throttling_status_graph
 
@@ -152,12 +176,15 @@ throttling_status
 # wine
 # exec_name
 # winesync
+# present_mode
 
 ### Display loaded MangoHud architecture
 # arch
 
 ### Display the frametime line graph
-frame_timing
+# frame_timing
+# frame_timing_detailed
+# dynamic_frame_timing
 # histogram
 
 ### Display GameMode / vkBasalt running status
@@ -178,7 +205,7 @@ frame_timing
 
 
 ### graphs displays one or more graphs that you chose
-## seperated by ",", available graphs are
+## separated by ",", available graphs are
 ## gpu_load,cpu_load,gpu_core_clock,gpu_mem_clock,vram,ram,cpu_temp,gpu_temp
 # graphs=
 
@@ -196,6 +223,15 @@ frame_timing
 ### Display the current resolution
 # resolution
 
+### Display current display session
+# display_server
+
+### Display temperature in fahrenheit
+# temp_fahrenheit
+
+## Display efficiency in joules per frame
+# flip_efficiency
+
 ### Display custom text
 # custom_text=
 ### Display output of Bash command in next column
@@ -209,6 +245,14 @@ frame_timing
 ## example: {title};{artist};{album}
 ## example: Track:;{title};By:;{artist};From:;{album}
 # media_player_format=title,artist,album
+
+### Network interface throughput
+# network
+## Network can take arguments but it's not required.
+## without arguments it shows all interfaces
+## arguments set which interfaces will be displayed
+# network=eth0,wlo1
+
 
 ### Change the hud font size
 font_size=18
@@ -253,6 +297,10 @@ round_corners=10.0
 ### Disable / hide the hud by default
 # no_display
 
+### Show FEX-Emu statistics
+## Only useful for Arm64 devices running applications under emulation
+# fex_stats
+
 ### Hud position offset
 # offset_x=0
 # offset_y=0
@@ -291,10 +339,15 @@ round_corners=10.0
 # media_player_color=FFFFFF
 # wine_color=EB5B5B
 # battery_color=FF9078
+# network_color=E07B85
+# horizontal_separator_color=AD64C1
 
-### Specify GPU with PCI bus ID for AMDGPU and NVML stats
+### Specify GPU with PCI bus ID
 ### Set to 'domain:bus:slot.function'
-# pci_dev=0:0a:0.0
+### Example:
+###     $ lspci | grep A770
+###     03:00.0 VGA compatible controller: Intel Corporation DG2 [Arc A770] (rev 08)
+# pci_dev=0000:03:00.0
 
 ### Blacklist
 # blacklist=
@@ -304,6 +357,24 @@ round_corners=10.0
 ## example: mangohud
 ## example: mangohud-%p
 # control = -1
+
+### ftrace tracepoint display
+## Enable display of tracepoint information gathered from ftrace. MangoHud will parse
+## out the necessary data from the ftrace pipe, ftrace itself still has to be configured
+## manually (enabling the desired event, applying any filtering etc.). The user running
+## MangoHud will require permission to access the default-mounted tracefs (expected at
+## /sys/kernel/tracing/).
+##
+## When parsing ftrace output, currently only the `key=value` format for event fields is
+## expected. This is the most common format used in events, but it's not standardized.
+##
+## Three types of display are available:
+## - `histogram/drm_vblank_event`, a histogram of event occurrence
+## - `linegraph/devfreq_monitor/freq`, a line graph of an event field's numerical value
+## - `label/devfreq_frequency/dev_name`, a textual presentation of an event field's value
+##
+## The displays are set through the `ftrace` option. Multiple displays can be specified.
+# ftrace=histogram/drm_vblank_event+linegraph/devfreq_monitor/freq
 
 ################ WORKAROUNDS #################
 ### Options starting with "gl_*" are for OpenGL
@@ -321,10 +392,12 @@ round_corners=10.0
 ### Change toggle keybinds for the hud & logging
 # toggle_hud=Shift_R+F12
 # toggle_hud_position=Shift_R+F11
+# toggle_preset=Shift_R+F10
 # toggle_fps_limit=Shift_L+F1
-# toggle_logging=Shift_L+F2
+toggle_logging= # Disabled
 # reload_cfg=Shift_L+F4
 # upload_log=Shift_L+F3
+# reset_fps_metrics=Shift_R+F9
 
 #################### LOG #####################
 ### Automatically start the log after X seconds
@@ -346,3 +419,4 @@ round_corners=10.0
 # log_versioning
 ## Enable automatic uploads of logs to flightlessmango.com
 # upload_logs
+# output_file=""
